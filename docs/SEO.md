@@ -143,6 +143,30 @@ impressions but low CTR → add genuine reviews to the site.
 content only where there is real local work to show → a few owner-reviewed educational articles →
 evaluate field Core Web Vitals in Search Console.
 
+## Pass 2 — Dec 5 2026 (live-site baseline)
+
+The live domain was reachable this time, so the baseline was taken from production: 19/19 sitemap URLs
+return 200, `www` and `http` 301 to `https://nextgenroofing.work` (Cloudflare), lead intake reports
+`enabled`, GA4 is active. Lighthouse mobile on the live site: SEO, accessibility and best practices 100;
+performance 88–97. The main performance cost is the GA4 tag (about 300 ms of main-thread blocking). Deferring it
+was tested (`lazyOnload`) and **not** shipped: lab results were mixed within noise.
+
+| Change | Why |
+| --- | --- |
+| Project pages omit unconfirmed Location/Materials rows (previously "Pending confirmation" on all 7 pages) | Placeholder text reads as unfinished; fields return automatically when filled in `src/content/projects.ts` |
+| 7 new FAQ answers on the service pages (cost factors, replacement timeline, recover vs tear-off, active-leak steps, flat repair vs replace, ground-level warning signs) — general roofing guidance, no new business claims | Decision support for real pre-hire questions; self-contained answers are easier for search and AI answers to quote |
+| `geo` (U.S. Census geocoder match for the listed address) and `hasMap` on `RoofingContractor` | Google's LocalBusiness guidance recommends geo coordinates; hidden automatically if the address is ever removed |
+| Free-inspection `Offer` (price 0) on the `/roof-inspection` Service | Verified offer (GBP + BBB) |
+| Icon-only click-to-call in the mobile header | On phones the header had no call link, and the sticky bar appears only after scrolling |
+| Sitemap `lastmod` per page (changed pages dated 2026-12-05) | Accurate lastmod is what Google uses |
+| About description shortened | Tidier snippet |
+| `.claude/skills/` — seo-audit, schema, site-architecture, ai-seo, cro from coreyhaines31/marketingskills (MIT, markdown only) | Project-level guidance for future SEO work |
+
+Measured on production builds (Render build command, same dummy GA ID, baseline = deployed commit):
+FAQ questions in markup 12 → 19; visible main-content words 6,389 → 6,710; "Pending confirmation"
+occurrences 28 → 0; JSON-LD blocks 47, all parse; broken internal links 0 → 0; Lighthouse (3-run medians) unchanged within
+noise, SEO/accessibility/best practices 100 on both.
+
 ## Verify after deploy
 
 - `curl -I https://www.nextgenroofing.work/` → 308 to the apex; `curl -I https://nextgenroofing.work/` → 200, no `X-Robots-Tag`.

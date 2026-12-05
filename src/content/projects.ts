@@ -1,7 +1,7 @@
 /**
  * Projects are built only from authentic NextGen drone footage supplied by the
  * client. Location and material fields stay `null` until the client confirms
- * them — the UI shows "Pending confirmation" instead of guessing.
+ * them — the UI omits unconfirmed fields instead of guessing.
  */
 export type Project = {
   slug: string;

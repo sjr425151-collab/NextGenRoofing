@@ -68,3 +68,9 @@ test("unknown routes return 404", async ({ page }) => {
   const r = await page.goto("/does-not-exist");
   expect(r?.status()).toBe(404);
 });
+
+test("project pages show only confirmed facts", async ({ page }) => {
+  await page.goto("/projects/gray-hip-roof");
+  await expect(page.locator("main dl")).toContainText("Category");
+  await expect(page.locator("main")).not.toContainText("Pending confirmation");
+});

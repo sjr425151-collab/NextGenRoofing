@@ -38,6 +38,9 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
               provider: businessRef,
               areaServed: AREA_SERVED,
               url: `${SITE_URL}/${slug}`,
+              ...(slug === "roof-inspection"
+                ? { offers: { "@type": "Offer", price: 0, priceCurrency: "USD", description: "Free, no-obligation roof inspection" } }
+                : {}),
             },
             {
               "@type": "FAQPage",
