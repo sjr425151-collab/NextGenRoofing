@@ -11,7 +11,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "About NextGen — Second-Generation Roofers",
-  description: `Meet NextGen Roofing & Construction, a Toledo roofing contractor. Founder ${business.founder.name} learned the trade from his father, ${business.family.fatherName}, of ${business.family.fatherCompany}.`,
+  description: `Toledo roofing contractor NextGen Roofing & Construction. Founder ${business.founder.name} learned the trade from his father, ${business.family.fatherName}, of ${business.family.fatherCompany}.`,
   path: "/about",
   image: "/media/stills/farmhouse-street.jpg",
 });

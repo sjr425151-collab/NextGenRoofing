@@ -1,3 +1,5 @@
+import { business } from "@/content/business";
+
 export type ServiceSlug = "residential-roofing" | "commercial-roofing" | "roof-repair" | "flat-roofing" | "roof-inspection";
 
 export type System = { name: string; summary: string; bestFor: string };
@@ -71,6 +73,8 @@ export const services: Service[] = [
       { q: "How do I know if I need a new roof or a repair?", a: "Widespread granule loss, curling or missing shingles, soft decking, or repeated leaks in different places usually point to replacement. A single damaged area often does not. A free inspection is the fastest way to know." },
       { q: "Is my home's square footage the same as my roof area?", a: "No. Roof area includes overhangs and is increased by the roof's pitch, so it is usually larger than the home's footprint. Our estimator accounts for this, and an inspection gives a measured figure." },
       { q: "Do you remove the old roof?", a: "For a replacement we normally tear off to the deck so we can inspect and repair the decking before installing the new system." },
+      { q: "What affects the cost of a roof replacement?", a: "The main factors are roof area (including pitch and overhangs), how many old layers have to be removed, how much decking needs replacing once the old roof is off, the shingle line you choose, and how many valleys, chimneys, skylights and other details the roof has. The estimator on this page gives a ballpark range; an exact price follows a free inspection." },
+      { q: "How long does a roof replacement take?", a: "Many single-family homes are re-roofed in one to three days. Larger or steeper roofs, extra layers to tear off, significant decking repairs and weather can add time." },
     ],
     estimatorPreset: { sector: "residential", scope: "replacement" },
   },
@@ -105,6 +109,7 @@ export const services: Service[] = [
     faqs: [
       { q: "Can my existing roof be coated instead of replaced?", a: "Coatings work when the existing roof and insulation are dry and structurally sound. Saturated insulation or widespread membrane failure usually means replacement. An inspection determines which applies." },
       { q: "Which membrane is right for my building?", a: "It depends on slope, foot traffic, rooftop equipment, reflectivity goals and budget. We explain EPDM, TPO, modified bitumen and spray foam options for your specific roof." },
+      { q: "Recover or full tear-off — which do we need?", a: "A recover (a new membrane installed over the existing roof) can make sense when the existing roof and insulation are dry and the deck is sound. Wet insulation has to come out, and building codes generally don't allow a new roof over two or more existing roof layers, so those roofs need a tear-off. An inspection shows which applies to your building." },
     ],
     estimatorPreset: { sector: "commercial", scope: "replacement" },
   },
@@ -131,6 +136,8 @@ export const services: Service[] = [
     faqs: [
       { q: "Can you give a repair price online?", a: "Repairs depend on what is found at the source of the problem, so they are priced after a free inspection rather than by formula." },
       { q: "When is repair no longer worth it?", a: "When damage is widespread or the roof is near the end of its life, repeated repairs can cost more than replacement. We will tell you plainly which side of that line your roof is on." },
+      { q: "My roof is leaking right now. What should I do?", a: `Stay off the roof. Inside, move belongings away from the leak, catch dripping water, and keep people clear of any ceiling that is sagging or bulging with water. Then call ${business.phone.display} so the source can be found and repaired.` },
+      { q: "Can you repair a flat or low-slope roof?", a: "Yes. Open seams, punctures, blisters and failed flashings on EPDM, TPO and modified-bitumen roofs are repaired as part of our flat roofing work." },
     ],
     estimatorPreset: { sector: "residential", scope: "repair" },
   },
@@ -157,6 +164,7 @@ export const services: Service[] = [
     faqs: [
       { q: "Is ponding water a problem?", a: "Water that remains more than about two days after rain accelerates wear and can indicate drainage or structural issues. It should be evaluated." },
       { q: "Torch-down or self-adhering?", a: "Both are modified-bitumen systems. Self-adhering sheets avoid open flame near sensitive areas; torch-applied sheets are fused with heat. We recommend based on the building and conditions." },
+      { q: "Does my flat roof need a repair or a replacement?", a: "Isolated problems — an open seam, a puncture, a blister or a failed flashing — are usually repairable. Widespread cracking or splitting, wet insulation, leaks in several areas, or a membrane pulling away from walls and edges point toward replacement or a recover. A free inspection tells you which." },
     ],
     estimatorPreset: { sector: "commercial", scope: "replacement" },
   },
@@ -192,6 +200,7 @@ services.push({
     { q: "Is the roof inspection really free?", a: "Yes. NextGen Roofing & Construction offers free roof inspections and estimates, with no obligation to hire us." },
     { q: "When should I have my roof inspected?", a: "Good times are after severe weather, when you notice a leak, stains or missing shingles, before buying or selling a home, or when a roof is getting near the end of its expected life." },
     { q: "Do you inspect commercial roofs?", a: "Yes. We inspect both residential roofs and commercial flat and low-slope roofs, including EPDM, TPO, modified bitumen, spray foam and coated roofs." },
+    { q: "What warning signs can I check from the ground?", a: "Missing, curled or cracked shingles, granules collecting in gutters, a sagging roofline, damaged flashing around chimneys and vents, and water stains on ceilings or in the attic. Don't climb onto the roof to check — schedule an inspection instead." },
   ],
   estimatorPreset: { sector: "residential", scope: "replacement" },
 });

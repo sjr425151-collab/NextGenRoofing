@@ -20,3 +20,9 @@ test("sticky call bar appears after scrolling with a tel: link", async ({ page, 
   await page.mouse.wheel(0, 1500);
   await expect(page.locator('a[href="tel:+14402285933"]', { hasText: "Call (440) 228-5933" })).toBeInViewport();
 });
+
+test("click-to-call is reachable in the header before scrolling", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "mobile only");
+  await page.goto("/residential-roofing");
+  await expect(page.locator("header").getByRole("link", { name: "Call (440) 228-5933" })).toBeInViewport();
+});

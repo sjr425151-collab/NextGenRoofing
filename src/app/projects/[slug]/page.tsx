@@ -31,12 +31,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const i = projects.findIndex((x) => x.slug === slug);
   const next = projects[(i + 1) % projects.length];
 
-  const facts: [string, string | null][] = [
+  // Unconfirmed details (location, materials) are omitted rather than shown as placeholders.
+  const facts = ([
     ["Category", p.category],
     ["Location", p.location],
     ["Materials", p.materials],
     ["Media", p.video ? `Drone film (${p.video.duration}) and stills` : `${p.gallery.length} job photo${p.gallery.length === 1 ? "" : "s"}`],
-  ];
+  ] as [string, string | null][]).filter((f): f is [string, string] => Boolean(f[1]));
 
   return (
     <>
@@ -71,7 +72,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               {facts.map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-6 border-b border-line py-4">
                   <dt className="text-sm text-steel-2">{k}</dt>
-                  <dd className={`text-right text-sm font-semibold ${v ? "" : "font-normal italic text-steel-2"}`}>{v ?? "Pending confirmation"}</dd>
+                  <dd className="text-right text-sm font-semibold">{v}</dd>
                 </div>
               ))}
             </dl>

@@ -65,6 +65,12 @@ export function siteJsonLd() {
           `${SITE_URL}/media/stills/replacement-complete.jpg`,
         ],
         address,
+        ...(business.geo && business.address.street
+          ? {
+              geo: { "@type": "GeoCoordinates", latitude: business.geo.latitude, longitude: business.geo.longitude },
+              hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${business.address.street}, ${business.address.city}, ${business.address.region} ${business.address.postalCode ?? ""}`.trim())}`,
+            }
+          : {}),
         areaServed: AREA_SERVED,
         founder: { "@type": "Person", name: business.founder.name },
         contactPoint: { "@type": "ContactPoint", telephone: business.phone.e164, contactType: "customer service", areaServed: "US-OH", availableLanguage: "English" },

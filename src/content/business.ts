@@ -24,6 +24,12 @@ export const business = {
     postalCode: "43612" as string | null,
     country: "US",
   },
+  /**
+   * Coordinates of the listed address (U.S. Census Bureau geocoder match for
+   * "4035 PARRAKEET AVE, TOLEDO, OH, 43612", Dec 5, 2026). Set to null if the
+   * street address is ever hidden (service-area business).
+   */
+  geo: { latitude: 41.692844, longitude: -83.578167 } as { latitude: number; longitude: number } | null,
   /** As listed on the Google Business Profile. */
   hours: "Open 24 hours" as string | null,
   /** Service area beyond Toledo is not verified — do not list towns. */
