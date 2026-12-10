@@ -1,5 +1,5 @@
 import { CinematicHero } from "@/components/home/CinematicHero";
-import { CredibilityStrip, EstimatorSection, FeaturedProjects, FinalCta, Intro, ReviewsTrust, ServicesShowcase, Story, WhyNextGen } from "@/components/home/Sections";
+import { CredibilityStrip, EstimatorSection, FeaturedProjects, FinalCta, ServicesShowcase, Story, WhyNextGen } from "@/components/home/Sections";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = {
@@ -12,19 +12,21 @@ export const metadata = {
   title: { absolute: "Toledo Roofing Contractor | NextGen Roofing & Construction" },
 };
 
+/**
+ * Home flow: hero (arrival → craft → family legacy) → proof → services → estimator → work →
+ * founder → reasons → call to action. Each idea appears once; ratings live in the credibility strip.
+ */
 export default function Home() {
   const concept = process.env.NEXT_PUBLIC_HERO_CONCEPT === "stills" ? "stills" : "video";
   return (
     <>
       <CinematicHero concept={concept} />
       <CredibilityStrip />
-      <Intro />
       <ServicesShowcase />
       <EstimatorSection />
       <FeaturedProjects />
       <Story />
       <WhyNextGen />
-      <ReviewsTrust />
       <FinalCta />
     </>
   );

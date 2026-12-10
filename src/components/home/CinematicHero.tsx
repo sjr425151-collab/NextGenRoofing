@@ -11,9 +11,6 @@ import { asset } from "@/lib/paths";
 export type HeroConcept = "video" | "stills";
 
 const SCENES = ["Arrival", "Craft", "Legacy"] as const;
-const GABLE_START = "polygon(50% 70%, 50% 70%, 50% 70%, 50% 70%, 50% 70%)"; // collapsed to a point
-const GABLE_MID = "polygon(50% 52%, 64% 66%, 64% 84%, 36% 84%, 36% 66%)";
-const GABLE_END = "polygon(50% -60%, 160% 50%, 160% 160%, -60% 160%, -60% 50%)";
 
 /** Art-directed poster/still: desktop 16:9 and mobile portrait crops, AVIF/WebP via next/image. */
 function ArtImage({
@@ -56,6 +53,7 @@ export function CinematicHero({ concept = "video" }: { concept?: HeroConcept }) 
   const [videoEnabled, setVideoEnabled] = useState(false);
   const [arrivalEnded, setArrivalEnded] = useState(false);
   const pausedRef = useRef(false);
+  const sceneRef = useRef(0);
 
   // ── Video loading (after first paint; skipped on Save-Data / 2G / reduced motion)
   useEffect(() => {
@@ -120,24 +118,42 @@ export function CinematicHero({ concept = "video" }: { concept?: HeroConcept }) 
 
     let ctx: { revert: () => void } | undefined;
     let cancelled = false;
-    (async () => {
+    let started = false;
+    // The choreography is only needed once the visitor scrolls: load GSAP when the browser is idle
+    // after load, or immediately on the first scroll/touch/key, whichever comes first.
+    const wakeEvents = ["scroll", "wheel", "touchstart", "keydown", "pointerdown"] as const;
+    const start = () => {
+      if (started) return;
+      started = true;
+      wakeEvents.forEach((e) => window.removeEventListener(e, start));
+      setup();
+    };
+    wakeEvents.forEach((e) => window.addEventListener(e, start, { passive: true, once: true }));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const idle = () => (w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 1200));
+    if (document.readyState === "complete") idle();
+    else window.addEventListener("load", idle, { once: true });
+
+    const setup = async () => {
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
       const q = gsap.utils.selector(el);
       ctx = gsap.context(() => {
-        const mobile = window.matchMedia("(max-width: 767px)").matches;
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: el,
             start: "top top",
             end: "bottom bottom",
-            scrub: mobile ? 0.35 : 0.6,
+            // Touch scrolling already has native momentum; extra smoothing there reads as lag/drift.
+            scrub: ScrollTrigger.isTouch === 1 ? true : 0.5,
             onUpdate: (self) => {
               const p = self.progress;
               const s = p < 0.36 ? 0 : p < 0.66 ? 1 : 2;
-              setScene((prev) => (prev === s ? prev : s));
+              if (s === sceneRef.current) return;
+              sceneRef.current = s;
+              setScene(s);
               syncPlayback(s);
             },
           },
@@ -145,23 +161,18 @@ export function CinematicHero({ concept = "video" }: { concept?: HeroConcept }) 
 
         // Scene 1 → out
         tl.to(q("[data-layer=a]"), { scale: 1.14, duration: 0.45 }, 0)
-          .to(q("[data-s1] > *"), { yPercent: -40, opacity: 0, stagger: 0.02, duration: 0.14 }, 0.16)
+          .to(q("[data-s1] > *"), { yPercent: -40, opacity: 0, stagger: 0.015, duration: 0.1 }, 0.12)
           .to(q("[data-scroll-cue]"), { opacity: 0, duration: 0.05 }, 0.02);
 
-        // Scene 2 ← in
-        // Gable-shaped reveal, drawn from the roofline in the NextGen mark.
-        tl.fromTo(
-          q("[data-layer=b]"),
-          { clipPath: GABLE_START },
-          { clipPath: GABLE_MID, duration: 0.07, ease: "power2.out" },
-          0.2,
-        ).to(q("[data-layer=b]"), { clipPath: GABLE_END, duration: 0.2, ease: "power2.inOut" }, 0.27);
-        tl.fromTo(q("[data-layer=b] [data-inner]"), { scale: 1.18 }, { scale: 1, duration: 0.42 }, 0.26)
-          .fromTo(q("[data-s2] > *"), { yPercent: 50, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.03, duration: 0.12 }, 0.38)
+        // Scene 2 ← in. Opacity + transform only, so the crossfade stays on the compositor
+        // (the previous animated clip-path repainted a full-screen video layer on every frame).
+        tl.fromTo(q("[data-layer=b]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, ease: "power1.inOut" }, 0.22)
+          .fromTo(q("[data-layer=b] [data-inner]"), { scale: 1.12 }, { scale: 1, duration: 0.42, ease: "power1.out" }, 0.2)
+          .fromTo(q("[data-s2] > *"), { yPercent: 50, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.03, duration: 0.12 }, 0.32)
           .to(q("[data-s2] > *"), { yPercent: -30, opacity: 0, stagger: 0.02, duration: 0.08 }, 0.6);
 
         // Scene 3 ← heritage panel wipes up
-        tl.fromTo(q("[data-layer=c]"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.2, ease: "power2.inOut" }, 0.62)
+        tl.fromTo(q("[data-layer=c]"), { yPercent: 100, visibility: "visible" }, { yPercent: 0, duration: 0.2, ease: "power2.inOut" }, 0.62)
           .fromTo(q("[data-s3] [data-line]"), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.025, duration: 0.12 }, 0.72)
           .fromTo(q("[data-lineage-bar]"), { scaleX: 0 }, { scaleX: 1, duration: 0.14 }, 0.78)
           .to({}, { duration: 0.08 }, 0.92); // hold
@@ -169,12 +180,14 @@ export function CinematicHero({ concept = "video" }: { concept?: HeroConcept }) 
         tl.fromTo(q("[data-progress]"), { scaleY: 0 }, { scaleY: 1, duration: 1 }, 0);
       }, el);
       ScrollTrigger.refresh();
-    })();
+    };
 
     const onChange = () => window.location.reload();
     reduce.addEventListener?.("change", onChange);
     return () => {
       cancelled = true;
+      wakeEvents.forEach((e) => window.removeEventListener(e, start));
+      window.removeEventListener("load", idle);
       ctx?.revert();
       reduce.removeEventListener?.("change", onChange);
     };
@@ -207,7 +220,7 @@ export function CinematicHero({ concept = "video" }: { concept?: HeroConcept }) 
         </div>
 
         {/* ── Layer B: craftsmanship */}
-        <div data-layer="b" className="absolute inset-0" style={{ clipPath: GABLE_START }}>
+        <div data-layer="b" className="invisible absolute inset-0 opacity-0">
           <div data-inner className="absolute inset-0 will-change-transform">
             {concept === "video" ? (
               <>
@@ -274,7 +287,7 @@ export function CinematicHero({ concept = "video" }: { concept?: HeroConcept }) 
         </div>
 
         {/* ── Layer C / Scene 3: heritage */}
-        <div data-layer="c" className="cine-scene3 absolute inset-0 bg-paper text-ink" style={{ clipPath: "inset(100% 0% 0% 0%)" }}>
+        <div data-layer="c" className="cine-scene3 invisible absolute inset-0 bg-paper text-ink will-change-transform" >
           <div className="arch-lines pointer-events-none absolute inset-0 opacity-70" aria-hidden />
           <div data-s3 className="container-x relative grid h-full content-center gap-10 pb-10 pt-20 md:grid-cols-12 md:gap-12 md:py-24">
             <div className="md:col-span-7">
@@ -328,9 +341,9 @@ export function CinematicHero({ concept = "video" }: { concept?: HeroConcept }) 
           <button
             type="button"
             onClick={togglePause}
-            className={`absolute right-4 top-[5.5rem] z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur transition-opacity duration-500 md:right-8 lg:top-28 ${
+            className={`absolute right-4 top-[5.5rem] z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border transition-opacity duration-500 md:right-8 lg:top-28 ${
               scene === 2 || (scene === 0 && arrivalEnded) ? "pointer-events-none opacity-0" : "opacity-100"
-            } border-white/30 bg-black/20 text-white hover:bg-black/40`}
+            } border-white/30 bg-black/35 text-white hover:bg-black/55`}
             aria-label={paused ? "Play background video" : "Pause background video"}
             aria-pressed={paused}
             tabIndex={scene === 2 || (scene === 0 && arrivalEnded) ? -1 : 0}

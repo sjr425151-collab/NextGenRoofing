@@ -4,7 +4,7 @@ import { RoofEstimator } from "@/components/estimator/RoofEstimator";
 import { ProjectFilm } from "@/components/projects/ProjectFilm";
 import { ArrowRight, ArrowUpRight, Phone, Star } from "@/components/ui/Icons";
 import { SectionHeading } from "@/components/ui/Section";
-import { asOfLabel, business, credentials, reviews } from "@/content/business";
+import { asOfLabel, business, credentials } from "@/content/business";
 import { projects } from "@/content/projects";
 import { flatSystems, services } from "@/content/services";
 
@@ -227,19 +227,26 @@ export function Story() {
       <div className="container-x relative grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <p data-reveal className="eyebrow text-mist">Our story</p>
-          <h2 id="story-h" data-reveal style={{ ["--reveal-delay" as string]: "80ms" }} className="display-lg mt-5">A legacy built to last.</h2>
+          <h2 id="story-h" data-reveal style={{ ["--reveal-delay" as string]: "80ms" }} className="display-lg mt-5">Learned on real roofs.</h2>
           <div data-reveal style={{ ["--reveal-delay" as string]: "160ms" }} className="mt-8 space-y-5 text-[1.0625rem] leading-relaxed text-mist">
             <p>
-              Before there was NextGen, there was {business.family.fatherName}. He has run {business.family.fatherCompany} for {business.family.fatherYears}, and it’s where {business.founder.name} learned the trade — on real roofs, the right way.
+              {business.founder.name} learned the trade working alongside {business.family.fatherName} at {business.family.fatherCompany} — tear-offs, decking, flashing and flat-roof systems, done the right way.
             </p>
-            <p>NextGen Roofing &amp; Construction is the next generation of that work: a new company carrying forward the same craftsmanship, work ethic and respect for the customer.</p>
+            <p>NextGen Roofing &amp; Construction carries that work ethic into a new company, serving homeowners and commercial property owners in and around Toledo — from a single repair to a complete membrane system.</p>
           </div>
           <Link data-reveal href="/about" className="btn btn-ghost mt-10 text-white">Read our story <ArrowRight className="btn-arrow h-4 w-4" /></Link>
         </div>
         <div className="lg:col-span-6 lg:col-start-7">
           <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+            {/* The family photo already leads the hero's legacy scene on larger screens; show a finished job here instead. */}
+            <figure data-reveal className="relative hidden md:block">
+              <div className="relative aspect-[3/4] overflow-hidden">
+                <Image src="/media/stills/farmhouse-orbit.jpg" alt="Two-story white farmhouse with a newly installed gray shingle roof, seen from a drone" fill sizes="(min-width:1024px) 26vw, 50vw" className="object-cover" />
+              </div>
+              <figcaption className="mt-3 text-sm text-mist">A finished NextGen re-roof, from the air.</figcaption>
+            </figure>
             {business.familyPhoto ? (
-              <figure data-reveal className="relative">
+              <figure data-reveal className="relative md:hidden">
                 <div className="relative aspect-[3/4] overflow-hidden">
                   <Image src={business.familyPhoto.src} alt={business.familyPhoto.alt} fill sizes="(min-width:1024px) 26vw, (min-width:640px) 50vw, 100vw" className="object-cover" />
                 </div>
@@ -284,50 +291,6 @@ export function WhyNextGen() {
             </li>
           ))}
         </ol>
-      </div>
-    </section>
-  );
-}
-
-/* 09 — Reviews & trust */
-export function ReviewsTrust() {
-  const google = credentials.find((c) => c.id === "google")!;
-  const bbb = credentials.find((c) => c.id === "bbb")!;
-  return (
-    <section aria-labelledby="reviews-h" className="border-t border-line bg-white py-24 sm:py-32">
-      <div className="container-x grid gap-14 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <SectionHeading eyebrow="Reviews & trust" title={<span id="reviews-h">Rated by the people who hired us.</span>} />
-          <p data-reveal className="mt-5 max-w-md text-steel-2">Ratings below are shown as they appeared on each platform on the date listed. Read every review at the source.</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-          {[{ c: google, name: "Google", sub: google.detail, stars: true }, { c: bbb, name: "Better Business Bureau", sub: "Accredited Business since Oct 8, 2025", stars: false }].map(({ c, name, sub, stars }) => (
-            <a key={c.id} data-reveal href={c.href} target="_blank" rel="noopener noreferrer" className="group flex flex-col border border-line p-8 transition-colors hover:border-ink">
-              <p className="text-sm font-semibold">{name}</p>
-              <p className="mt-6 flex items-baseline gap-3">
-                <span className="font-display text-6xl font-bold tracking-tight">{c.value}</span>
-                <span className="text-sm text-steel-2">{stars ? "out of 5" : "rating"}</span>
-              </p>
-              {stars ? <span className="mt-3 flex text-red" aria-label="5 out of 5 stars">{[0, 1, 2, 3, 4].map((n) => <Star key={n} />)}</span> : null}
-              <p className="mt-4 text-steel-2">{sub}</p>
-              <p className="mt-auto flex items-center justify-between gap-3 pt-8 text-xs text-steel-2">
-                <span>As of {asOfLabel(c.asOf)}</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-ink">Read on {stars ? "Google" : "BBB"} <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /><span className="sr-only">(opens in a new tab)</span></span>
-              </p>
-            </a>
-          ))}
-          {reviews.length > 0 ? (
-            <ul className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
-              {reviews.map((r) => (
-                <li key={r.author + r.date} className="border border-line p-8">
-                  <span className="flex text-red" aria-label={`${r.rating} out of 5 stars`}>{Array.from({ length: r.rating }, (_, n) => <Star key={n} />)}</span>
-                  <blockquote className="mt-4 leading-relaxed">“{r.text}”</blockquote>
-                  <p className="mt-4 text-sm font-semibold">{r.author} <span className="font-normal text-steel-2">· {r.source}</span></p>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
       </div>
     </section>
   );
