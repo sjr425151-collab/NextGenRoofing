@@ -13,10 +13,14 @@ test("hero video loads after first paint and plays", async ({ page }) => {
 test("scroll choreography reaches the heritage scene and releases scroll", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator("section.cine");
-  const h = await hero.evaluate((el) => el.getBoundingClientRect().height);
-  expect(h).toBeGreaterThan(2000);
-  await page.evaluate((y) => window.scrollTo(0, y), h - 900);
-  await expect(page.getByRole("heading", { name: /A legacy built to last/ }).first()).toBeInViewport();
+  const [h, vh] = await hero.evaluate((el) => [el.getBoundingClientRect().height, window.innerHeight]);
+  // Three scenes over a bounded scroll distance (desktop 260vh): long enough to read, short enough not to feel stuck.
+  expect(h).toBeGreaterThan(vh * 2.4);
+  expect(h).toBeLessThan(vh * 2.8);
+  await page.evaluate((y) => window.scrollTo(0, y), h - vh - 100);
+  const legacy = page.getByRole("heading", { name: /A legacy built to last/ });
+  await expect(legacy).toHaveCount(1); // told once on the homepage
+  await expect(legacy).toBeInViewport();
   await page.evaluate((y) => window.scrollTo(0, y), h - 300);
   await expect(page.locator("section[aria-label=Credentials]")).toBeInViewport();
 });

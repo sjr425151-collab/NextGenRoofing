@@ -69,3 +69,23 @@ Variance note: the homepage runs swing between 89 and 99 because Lighthouse's si
 - **Real devices** (touch scrolling feel, low-end Android performance).
 - **Production lead delivery** — the email and webhook sinks are implemented but untested because no credentials/endpoints exist yet. The file sink was verified end to end.
 - **Cloudflare Turnstile** — implemented, not exercised (no keys).
+
+## Monthly production audit — Dec 10 2026
+
+Baseline taken from the live site (Chromium desktop 1440×900 and iPhone 13 emulation with 4× CPU throttle; no WebKit/iOS device available in the audit environment).
+
+| Root cause | Fix |
+| --- | --- |
+| Hero scene 2 used an animated `clip-path` polygon on a full-screen layer holding a video, repainting it on nearly every scroll frame; scene 3 used an animated `clip-path` inset | Opacity/scale crossfade and a `yPercent` slide — compositor-only. Raster tasks while scrolling the hero: desktop 1,312 → 537, mobile 323 → 165 (same local build conditions) |
+| Header slide used `transition-[transform]`, but Tailwind v4 `-translate-y-full` sets the CSS `translate` property, so the header snapped in/out instead of sliding (same bug in the estimator's price reveal) | Transition `translate` |
+| Header hid/showed on any 4 px direction change (touch momentum, iOS rubber-band) → flicker | 48 px direction-travel hysteresis, clamped to the scrollable range |
+| `backdrop-filter: blur` on the solid header, mobile action bar and pause button, over moving video | Opaque surfaces, no backdrop filters |
+| Scroll scrub smoothing on touch made scenes keep moving after the finger stopped | `scrub: true` on touch (native momentum), 0.5 s on wheel/trackpad |
+| `filter: blur()` in the hero text entrance | Opacity + transform only |
+| 250vh/300vh hero felt stuck | 210vh mobile / 260vh desktop, same three scenes |
+| Video play/pause called on every scroll update | Only on scene change |
+| GA `gtag.js` (~300 ms long tasks) and GSAP evaluated during load | gtag queue defined at hydration, library loaded `lazyOnload` (early events are queued, not dropped); GSAP loads on idle or first scroll/touch/key |
+| Homepage told the family story three times (hero scene 3, Intro, Story — two identical "A legacy built to last." headings, the same photo twice) and showed ratings twice | Intro and Reviews sections removed from the homepage; Story retitled "Learned on real roofs." with a finished-job photo on larger screens |
+| Reveal-on-scroll animated content again after back-navigation scroll restore | Content already scrolled past is shown immediately |
+
+Verified: unit 17/17; Playwright + axe suite passing (hero test updated for the new scroll length and asserts the legacy heading appears once); 13 pages × 2 profiles with zero page errors and zero horizontal overflow; SEO crawl 19/19 URLs clean; `npm audit --omit=dev` 0 vulnerabilities. BBB rating re-checked (A). Google rating left as dated (not machine-verifiable).

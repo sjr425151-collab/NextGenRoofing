@@ -15,6 +15,12 @@ export function RevealObserver() {
       els.forEach((el) => el.classList.add("is-revealed"));
       return;
     }
+    // Anything already scrolled past (restored scroll position) is shown at once, not animated on the way back up.
+    const pending = els.filter((el) => {
+      if (el.getBoundingClientRect().bottom > 0) return true;
+      el.classList.add("is-revealed", "is-instant");
+      return false;
+    });
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -24,9 +30,9 @@ export function RevealObserver() {
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
+      { rootMargin: "0px 0px -4% 0px", threshold: 0 },
     );
-    els.forEach((el) => io.observe(el));
+    pending.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [pathname]);
   return null;

@@ -412,7 +412,7 @@ function EstimateReveal({ result, demo }: { result: Extract<EstimateResult, { ki
   const [shown, setShown] = useState(false);
   useEffect(() => { const t = requestAnimationFrame(() => setShown(true)); return () => cancelAnimationFrame(t); }, []);
   const anim = (d: number) => ({ transitionDelay: `${d}ms` });
-  const base = "inline-block transition-[transform,opacity] duration-[1100ms] ease-[var(--ease-out-expo)]";
+  const base = "inline-block transition-[translate,opacity] duration-[1100ms] ease-[var(--ease-out-expo)]";
   return (
     <div className="on-dark relative mt-6 overflow-hidden bg-ink p-6 text-white sm:p-10">
       <div className="arch-lines-dark pointer-events-none absolute inset-0" aria-hidden />

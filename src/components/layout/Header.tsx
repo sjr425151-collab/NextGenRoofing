@@ -27,16 +27,22 @@ export function Header() {
   const servicesRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
+    // Hide on deliberate downward scroll, show on deliberate upward scroll. Small direction
+    // changes (touch momentum, iOS rubber-banding) are ignored so the bar does not flicker.
     let last = window.scrollY;
+    let travel = 0;
     let ticking = false;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        const y = window.scrollY;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const y = Math.min(Math.max(window.scrollY, 0), max);
+        const dy = y - last;
+        travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
         setScrolled(y > 24);
-        setHidden(y > 480 && y > last + 4);
-        if (y < last - 4) setHidden(false);
+        if (y < 200 || travel < -48) setHidden(false);
+        else if (travel > 48) setHidden(true);
         last = y;
         ticking = false;
       });
@@ -81,9 +87,9 @@ export function Header() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,box-shadow] duration-500 ease-[var(--ease-out-expo)] ${
+        className={`fixed inset-x-0 top-0 z-50 transition-[translate,background-color,box-shadow] duration-500 ease-[var(--ease-out-expo)] ${
           hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"
-        } ${solid ? "bg-paper/92 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md" : "bg-transparent"} ${light ? "on-dark" : ""}`}
+        } ${solid ? "bg-paper shadow-[0_1px_0_var(--color-line)]" : "bg-transparent"} ${light ? "on-dark" : ""}`}
       >
         <div className="container-x flex h-[4.5rem] items-center justify-between gap-3 sm:gap-6 lg:h-20">
           <Link href="/" className="shrink-0">
