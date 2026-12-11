@@ -89,3 +89,10 @@ Baseline taken from the live site (Chromium desktop 1440×900 and iPhone 13 emul
 | Reveal-on-scroll animated content again after back-navigation scroll restore | Content already scrolled past is shown immediately |
 
 Verified: unit 17/17; Playwright + axe suite passing (hero test updated for the new scroll length and asserts the legacy heading appears once); 13 pages × 2 profiles with zero page errors and zero horizontal overflow; SEO crawl 19/19 URLs clean; `npm audit --omit=dev` 0 vulnerabilities. BBB rating re-checked (A). Google rating left as dated (not machine-verifiable).
+
+### December close-out (Dec 11 2026)
+- **Duplicate prevention** (`src/server/dedupe.ts`): an identical request (same name, phone, email, address, message/estimate) within 30 minutes returns the original reference instead of creating a second lead. Concurrent double-submits deliver once. A retry after a failed or timed-out delivery reuses the same lead ID, so the sheet's own lead-ID check absorbs it. Replays don't count against the rate limit, and the client doesn't fire `generate_lead` twice. Only hashes are kept, in memory, on the single instance.
+- **Solicitation screening** (`src/server/screening.ts`): label only, never blocks. Flagged when ≥2 independent signals agree (e.g. lead-selling, review-selling, SEO/web-design pitch, "not a service request", a link). Flagged leads are delivered with `screening` first in the payload, a ⚠ first line in the notification text, and a "[Possible solicitation]" subject (email sink). Tests cover the real pitch patterns received and genuine messages that share their vocabulary.
+- **Optional Apps Script update** (owner deploys): Status shows "Review: possible solicitation" instead of "New" for flagged rows. Passes the same 45-check harness as the current script.
+- **Reusable checks**: `npm run audit:motion` (static motion rules; flags all 7 defects in the pre-audit code), `npm run audit:live`, `npm run audit:trace`, `npm run check`. Checklist: `docs/MAINTENANCE-AUDIT.md`.
+- **Photo attachments**: proposal only, `docs/PROPOSAL-PHOTO-ATTACHMENTS.md`.

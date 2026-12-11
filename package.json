@@ -17,7 +17,11 @@
     "build:render": "NEXT_BUILD_CPUS=1 NODE_OPTIONS=--max-old-space-size=320 node scripts/with-env.cjs .env.live build --webpack",
     "build:live": "node scripts/with-env.cjs .env.live build",
     "start:live": "node scripts/with-env.cjs .env.live start",
-    "build:render-preview": "NEXT_BUILD_CPUS=1 NODE_OPTIONS=--max-old-space-size=320 node scripts/with-env.cjs .env.preview build --webpack"
+    "build:render-preview": "NEXT_BUILD_CPUS=1 NODE_OPTIONS=--max-old-space-size=320 node scripts/with-env.cjs .env.preview build --webpack",
+    "audit:motion": "node scripts/audit/motion-lint.mjs src",
+    "audit:live": "node scripts/audit/live-probe.cjs",
+    "audit:trace": "node scripts/audit/scroll-trace.cjs",
+    "check": "npm run lint && npm test && npm run audit:motion"
   },
   "engines": {
     "node": ">=20.9"

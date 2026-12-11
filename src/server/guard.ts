@@ -26,6 +26,12 @@ export function rateLimit(key: string, limit = Number(process.env.LEAD_RATE_LIMI
   return true;
 }
 
+/** Gives back one hit (used when a request was an idempotent replay, not new work). */
+export function refundHit(key: string) {
+  const arr = hits.get(key);
+  if (arr?.length) arr.pop();
+}
+
 export function tooFast(startedAt: number, minMs = 3000) {
   const elapsed = Date.now() - startedAt;
   return elapsed < minMs || elapsed > 1000 * 60 * 60 * 24;

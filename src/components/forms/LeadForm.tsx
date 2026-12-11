@@ -115,11 +115,12 @@ export function LeadForm({
           guard: { website: honeypot.current?.value ?? "", startedAt, turnstileToken: turnstile.token },
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; id?: string; error?: string; issues?: { path: string; message: string }[] };
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; id?: string; duplicate?: boolean; error?: string; issues?: { path: string; message: string }[] };
       if (res.ok && data.ok && data.id) {
         setStatus({ kind: "success", id: data.id });
         // Conversion: fired only after the server confirmed delivery. No personal data is sent.
-        track("generate_lead", { form_source: source, preferred_contact: v.preferredContact });
+        // A repeat of an already-delivered request is confirmed again but not counted twice.
+        if (!data.duplicate) track("generate_lead", { form_source: source, preferred_contact: v.preferredContact });
         onSuccess?.();
       } else {
         if (data.issues?.length) {
