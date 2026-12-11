@@ -5,8 +5,11 @@ import path from "node:path";
 import type { EstimateResult } from "@/lib/estimator/schema";
 import type { LeadPayload } from "@/lib/leads/schema";
 import { business } from "@/content/business";
+import type { Screening } from "@/server/screening";
 
 export type StoredLead = LeadPayload & {
+  /** Present only when the lead looks like a sales pitch; the lead is still delivered. */
+  screening?: Screening;
   id: string;
   createdAt: string;
   /** Server-recalculated estimate (client numbers are never trusted). */
@@ -107,10 +110,17 @@ export function leadsEnabled() {
  * Delivers to every configured sink. Succeeds only if at least one sink
  * accepted the lead; otherwise throws so the API can report failure honestly.
  */
-export async function submitLead(payload: LeadPayload, estimateResult?: EstimateResult) {
+export async function submitLead(payload: LeadPayload, estimateResult?: EstimateResult, opts: { id?: string; screening?: Screening } = {}) {
   const sinks = configuredSinks();
   if (sinks.length === 0) throw new LeadUnavailableError();
-  const lead: StoredLead = { ...payload, id: randomUUID(), createdAt: new Date().toISOString(), estimateResult };
+  // Screening goes first so it is visible at the start of the sheet's Raw JSON cell.
+  const lead: StoredLead = {
+    ...(opts.screening ? { screening: opts.screening } : {}),
+    ...payload,
+    id: opts.id ?? randomUUID(),
+    createdAt: new Date().toISOString(),
+    estimateResult,
+  };
   const results = await Promise.allSettled(sinks.map((s) => s.deliver(lead)));
   const delivered = sinks.filter((_, i) => results[i].status === "fulfilled").map((s) => s.name);
   results.forEach((r, i) => {
@@ -129,6 +139,7 @@ export class LeadDeliveryError extends Error { constructor() { super("All lead d
 const money = (n: number) => "$" + n.toLocaleString("en-US");
 
 function subjectFor(lead: StoredLead) {
+  if (lead.screening) return `[Possible solicitation] Website message — ${lead.contact.name}`;
   if (lead.source === "contact") return `New website inquiry — ${lead.contact.name}`;
   const kind = lead.estimate.sector === "commercial" ? "Commercial" : "Residential";
   return `New ${kind} ${lead.estimate.scope} request — ${lead.contact.name}`;
@@ -137,6 +148,7 @@ function subjectFor(lead: StoredLead) {
 export function renderText(lead: StoredLead) {
   const c = lead.contact;
   const lines = [
+    ...(lead.screening ? [`⚠ SCREENING: possible sales solicitation (${lead.screening.reasons.join("; ")}). Delivered for review — not blocked.`, ""] : []),
     `${business.shortName} — new website lead`,
     `Lead ID: ${lead.id}`,
     `Received: ${lead.createdAt}`,
