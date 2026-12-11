@@ -96,3 +96,16 @@ Verified: unit 17/17; Playwright + axe suite passing (hero test updated for the 
 - **Optional Apps Script update** (owner deploys): Status shows "Review: possible solicitation" instead of "New" for flagged rows. Passes the same 45-check harness as the current script.
 - **Reusable checks**: `npm run audit:motion` (static motion rules; flags all 7 defects in the pre-audit code), `npm run audit:live`, `npm run audit:trace`, `npm run check`. Checklist: `docs/MAINTENANCE-AUDIT.md`.
 - **Photo attachments**: proposal only, `docs/PROPOSAL-PHOTO-ATTACHMENTS.md`.
+
+### December cycle closed (Dec 11 2026)
+Decisions by Spotlight Marketing:
+
+| # | Decision | Status |
+| --- | --- | --- |
+| 1 | SIS lessons PR approved, subject to change control | **Held.** Change control found the SIS branch was cut from the still-open SIS consolidation PR. Merging it would also merge 15 unreviewed commits / 86 files, and the notes it updates exist only there. It merges after that PR (or after a rebase onto `main` once it lands) |
+| 2 | Photo attachments deferred | Deferred to the next cycle or confirmed client demand. Proposal kept at `docs/PROPOSAL-PHOTO-ATTACHMENTS.md` |
+| 3 | Spreadsheet-side solicitation status | **Owner action.** Neither the leads sheet nor the Apps Script project is editable by the maintenance account. Steps are in `docs/MAINTENANCE-AUDIT.md` → Maintenance record. The website already labels flagged leads (email ⚠ line, payload `screening`) without it |
+| 4 | Duplicate prevention kept as built | In memory, per instance. The limitation is documented in `docs/MAINTENANCE-AUDIT.md` → Known limitations |
+| 5 | Next.js upgrade (16.4.6 → 16.5.x) deferred | Re-check in the next cycle's `npm outdated` / `npm audit` step |
+
+**Final acceptance outstanding:** the founder's review on a physical iPhone (checklist §4). No further development in this cycle.
